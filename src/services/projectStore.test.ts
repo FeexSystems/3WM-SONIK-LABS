@@ -84,16 +84,18 @@ describe('ProjectStoreService', () => {
       expect(loaded).toEqual(mockProject);
     });
 
-    it('should notify project listeners on load', (done) => {
+    it('should notify project listeners on load', async () => {
       const mockProject = createMockTrack();
 
-      store.subscribeProject((project) => {
-        if (project.id === 'test-track') {
-          done();
-        }
-      });
+      await new Promise<void>((resolve) => {
+        store.subscribeProject((project) => {
+          if (project.id === 'test-track') {
+            resolve();
+          }
+        });
 
-      store.loadProject(mockProject);
+        store.loadProject(mockProject);
+      });
     });
   });
 
@@ -188,17 +190,19 @@ describe('ProjectStoreService', () => {
       expect(history.undoCount).toBeLessThanOrEqual(50);
     });
 
-    it('should notify history listeners on change', (done) => {
-      store.subscribeHistory((history) => {
-        if (history.canUndo) {
-          done();
-        }
+    it('should notify history listeners on change', async () => {
+      await new Promise<void>((resolve) => {
+        store.subscribeHistory((history) => {
+          if (history.canUndo) {
+            resolve();
+          }
+        });
+
+        const mockProject = createMockTrack();
+
+        store.loadProject(mockProject);
+        store.updateProject({ title: 'Updated Track' }, 'Update title');
       });
-
-      const mockProject = createMockTrack();
-
-      store.loadProject(mockProject);
-      store.updateProject({ title: 'Updated Track' }, 'Update title');
     });
   });
 

@@ -131,10 +131,10 @@ Designed for financial inclusivity across global creative markets, 3WM SONIK imp
 ### Platform & Desktop Core
 
 - **Desktop Shell**: Electron 35 with context-isolated IPC (`window.sonikDesktopAPI`)
-- **Platform Abstraction Layer (PAL)**: Unified runtime selector (`PlatformRegistry`) for Web Audio, ASIO, WASAPI, and CoreAudio
+- **Platform Abstraction Layer (PAL)**: Unified runtime selector (`PlatformRegistry`) for Web Audio (implemented); ASIO, WASAPI, and CoreAudio selection targets exist in the abstraction but their native backends are **[NOT BUILT]**
 - **C++ WebAssembly DSP**: High-speed Wasm tape saturation (`tanh` non-linear soft clipping) & 2nd-order biquad EQ
-- **C++ Native Audio Engine**: Multi-driver engine (`SonikAudioEngine`) supporting low-latency ASIO, WASAPI, and CoreAudio
-- **Plugin Hosting**: Native VST3 & AU host (`Vst3PluginHost`) + Web Audio/WASM plugin rack (`PluginHostManager`)
+- **C++ Native Audio Engine** [NOT BUILT]: Multi-driver engine (`SonikAudioEngine`) intended to support low-latency ASIO, WASAPI, and CoreAudio
+- **Plugin Hosting** [NOT BUILT]: Native VST3 & AU host (`Vst3PluginHost`) intended to complement the Web Audio/WASM plugin rack (`PluginHostManager`), which is implemented
 - **Compute Acceleration**: WebGPU Compute Shaders (`WGSL`) for time-domain convolution reverb & spectral FFT
 - **Lock-Free DSP**: SPSC `SharedArrayBuffer` ring buffer for zero-jitter AudioWorklet thread synchronization
 

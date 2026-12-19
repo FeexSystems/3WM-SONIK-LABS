@@ -109,6 +109,13 @@ export class EnvironmentValidationError extends Error {
 /** True when running inside a browser (window + document exist). */
 const isBrowser = typeof window !== 'undefined' && typeof document !== 'undefined';
 
+// Dev-only secret fallbacks. These MUST remain unreachable when nodeEnv === 'production' —
+// see validateConfig() below, which only assigns them inside its non-production branch.
+const DEV_ONLY_JWT_FALLBACK =
+  '3wm_sonik_default_jwt_secret_key_minimum_32_characters_long_2026';
+const DEV_ONLY_SESSION_FALLBACK =
+  '3wm_sonik_default_session_secret_key_minimum_32_characters_long_2026';
+
 function getEnv(key: string, fallback?: string): string | undefined {
   if (typeof process !== 'undefined' && process.env) {
     return process.env[key] ?? process.env[`VITE_${key}`] ?? fallback;
@@ -128,13 +135,11 @@ function getEnv(key: string, fallback?: string): string | undefined {
 
 class EnvironmentConfigService {
   private config: EnvironmentConfig;
-  private requiredVars: (keyof EnvironmentConfig)[] = [
-    'jwtSecret',
-    'nodeEnv',
-    'port',
-    'host',
-    'logLevel',
-  ];
+  // jwtSecret/sessionSecret are intentionally NOT in this unconditional list — they are
+  // always non-empty in non-production (via the dev-only fallback in loadConfig()) and are
+  // instead gated by the production-only check in validateConfig() below, so the
+  // fail-fast-in-production behavior is the single source of truth for both secrets.
+  private requiredVars: (keyof EnvironmentConfig)[] = ['nodeEnv', 'port', 'host', 'logLevel'];
 
   constructor() {
     this.config = this.loadConfig();
@@ -147,6 +152,10 @@ class EnvironmentConfigService {
   }
 
   private loadConfig(): EnvironmentConfig {
+    // Resolved once up front so the auth-secret fallback logic below (and `nodeEnv` in the
+    // returned config) stay consistent with a single read of NODE_ENV.
+    const nodeEnv = getEnv('NODE_ENV', 'development')!;
+
     return {
       // Database
       supabaseUrl: getEnv('SUPABASE_URL'),
@@ -189,12 +198,15 @@ class EnvironmentConfigService {
       firebaseAdminPrivateKeyId: getEnv('FIREBASE_ADMIN_PRIVATE_KEY_ID'),
 
       // Authentication
-      jwtSecret:
-        getEnv('JWT_SECRET') || '3wm_sonik_default_jwt_secret_key_minimum_32_characters_long_2026',
+      // No hardcoded fallback is ever used in production: resolving to a non-empty value
+      // unconditionally would make validateConfig()'s production fail-fast check below
+      // structurally unreachable (the original bug). The dev-only fallback constants are only
+      // substituted here when nodeEnv !== 'production', so they are structurally unreachable in
+      // production regardless of what validateConfig() does afterward.
+      jwtSecret: getEnv('JWT_SECRET') ?? (nodeEnv !== 'production' ? DEV_ONLY_JWT_FALLBACK : ''),
       jwtExpiration: getEnv('JWT_EXPIRATION', '7d')!,
       sessionSecret:
-        getEnv('SESSION_SECRET') ||
-        '3wm_sonik_default_session_secret_key_minimum_32_characters_long_2026',
+        getEnv('SESSION_SECRET') ?? (nodeEnv !== 'production' ? DEV_ONLY_SESSION_FALLBACK : ''),
 
       // Redis
       redisUrl: getEnv('REDIS_URL'),
@@ -216,7 +228,7 @@ class EnvironmentConfigService {
       awsS3Bucket: getEnv('AWS_S3_BUCKET'),
 
       // Application
-      nodeEnv: getEnv('NODE_ENV', 'development')!,
+      nodeEnv,
       port: parseInt(getEnv('PORT', '8080')!, 10),
       host: getEnv('HOST', '0.0.0.0')!,
 

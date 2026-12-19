@@ -141,17 +141,17 @@ Every agent action in the DAW falls into a strict permission sandbox to prevent 
 └───────┬──────┘    └───────┬──────┘└──────────────┘ └─────────────┘└──────────────┘└───────────┘
         │                   │
         ▼                   ▼
-┌──────────────┐    ┌──────────────────────────────────────────────┐
-│ Web Audio    │    │ Electron IPC -> C++ SonikAudioEngine         │
-│ AudioWorklet │    │ (ASIO / WASAPI / CoreAudio / VST3 / AU Host) │
-└──────────────┘    └──────────────────────────────────────────────┘
+┌──────────────┐    ┌──────────────────────────────────────────────────┐
+│ Web Audio    │    │ Electron IPC -> C++ SonikAudioEngine [NOT BUILT] │
+│ AudioWorklet │    │ (ASIO / WASAPI / CoreAudio / VST3 / AU Host)     │
+└──────────────┘    └──────────────────────────────────────────────────┘
 ```
 
 ### High-Performance Audio Capabilities
 - **C++ WebAssembly DSP**: High-speed Wasm tape saturation (`tanh` non-linear soft clipping) & 2nd-order biquad EQ filters (`src/wasm/dsp_kernel.cpp`).
 - **WebGPU Compute Shaders**: Hardware-accelerated time-domain convolution reverb & spectral FFT computation (`src/audio/webgpuDsp.ts`).
 - **Lock-Free SPSC Ring Buffer**: `SharedArrayBuffer` ring buffer for zero-jitter lockless audio thread synchronization (`src/audio/worklets/ringBuffer.ts`).
-- **Native C++ Engine & VST3 Host**: Multi-driver low-latency audio engine supporting ASIO, WASAPI, CoreAudio, and VST3/AU dynamic plugin discovery and execution (`native/src/SonikAudioEngine.h`, `native/src/Vst3PluginHost.h`).
+- **Native C++ Engine & VST3 Host** [NOT BUILT]: Multi-driver low-latency audio engine intended to support ASIO, WASAPI, CoreAudio, and VST3/AU dynamic plugin discovery and execution (`native/src/SonikAudioEngine.h`, `native/src/Vst3PluginHost.h`).
 - **CRDT Real-Time Collaboration**: Deterministic conflict-free state resolution via Yjs (`src/sync/ConflictResolver.ts`), offline IndexedDB persistence (`src/sync/OfflineSyncManager.ts`), and WebRTC live jamming with track edit locks (`src/sync/LiveJamEngine.ts`).
 - **3ONIK Local AI Inference**: On-device neural chord generation & Afrobeat groove quantization via ONNX Runtime WebGPU (`src/agents/localInferenceEngine.ts`).
 - **Production Telemetry Watchdog**: Real-time buffer underrun/xrun tracker, audio thread watchdog, and CPU sparkline diagnostics (`src/telemetry/ProductionDiagnostics.ts`).

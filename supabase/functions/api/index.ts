@@ -1,6 +1,7 @@
 import { Pinecone } from 'npm:@pinecone-database/pinecone@^8.2.0';
 import { GoogleGenAI } from 'npm:@google/genai@^2.18.0';
 import OpenAI from 'npm:openai@^7.5.0';
+import { createClient } from '@supabase/supabase-js';
 import { corsHeadersFor, preflight } from '../_shared/cors.ts';
 // Initialize Pinecone
 const pinecone = new Pinecone({
@@ -43,10 +44,38 @@ Deno.serve(async (req) => {
     const url = new URL(req.url);
     const path = url.pathname;
 
-    // Auth Check
+    // Auth Check — a real JWT validation (not just "header is non-empty"), mirroring the
+    // already-hardened pattern in supabase/functions/process-audio/index.ts. A merely
+    // present-but-garbage/expired bearer token must not be enough to drive paid
+    // Pinecone/OpenAI/Gemini embed/upsert/query/delete operations.
     const authHeader = req.headers.get('Authorization');
-    if (!authHeader) {
-      return new Response(JSON.stringify({ error: 'Unauthorized' }), {
+    if (!authHeader?.startsWith('Bearer ')) {
+      return new Response(JSON.stringify({ error: 'Unauthorized: missing bearer token' }), {
+        status: 401,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
+    const supabaseUrl = Deno.env.get('SUPABASE_URL') ?? '';
+    const supabaseAnonKey = Deno.env.get('SUPABASE_ANON_KEY') ?? '';
+    if (!supabaseUrl || !supabaseAnonKey) {
+      console.error('[api] SUPABASE_URL / SUPABASE_ANON_KEY not configured');
+      return new Response(JSON.stringify({ error: 'Service not configured' }), {
+        status: 500,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
+    // Request-scoped client carrying the caller's JWT so the token is actually verified
+    // against Supabase Auth rather than merely checked for presence.
+    const supabaseClient = createClient(supabaseUrl, supabaseAnonKey, {
+      global: { headers: { Authorization: authHeader } },
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+
+    const { data: userData, error: userError } = await supabaseClient.auth.getUser();
+    if (userError || !userData?.user) {
+      return new Response(JSON.stringify({ error: 'Unauthorized: invalid token' }), {
         status: 401,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });

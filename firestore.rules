@@ -4,7 +4,20 @@ service cloud.firestore {
   match /databases/{database}/documents {
     match /tracks/{trackId} {
       allow read: if request.auth != null && (resource.data.userId == request.auth.uid || resource == null);
-      allow write: if request.auth != null && (request.resource.data.userId == request.auth.uid);
+
+      allow create: if request.auth != null
+        && request.resource.data.userId == request.auth.uid;
+
+      // Owner must match on both the existing document and the incoming write;
+      // the owner (userId) cannot be changed on update.
+      allow update: if request.auth != null
+        && resource.data.userId == request.auth.uid
+        && request.resource.data.userId == request.auth.uid;
+
+      // `request.resource` is null on delete, so only the existing document's
+      // owner (`resource.data.userId`) may be checked here.
+      allow delete: if request.auth != null
+        && resource.data.userId == request.auth.uid;
     }
     
     match /generation_jobs/{jobId} {

@@ -1,5 +1,8 @@
 # 3WM SONIK CI/CD pipeline configuration
 
+> **STATUS: PROPOSED — partially applied as of this remediation; see
+> `.github/workflows/ci-cd.yml` / `pre-ship.yml` for the current, real gating behavior.**
+
 This document defines a GitHub Actions pipeline that runs type-checking and tests for every pushed commit and every pull request. It also establishes the controls required to prevent an unverified commit from entering `main` or `develop`.
 
 The repository already contains `.github/workflows/ci-cd.yml` and `.github/workflows/pre-ship.yml`. They overlap and currently have different quality rules. Consolidate them into one required workflow before enabling branch protection.

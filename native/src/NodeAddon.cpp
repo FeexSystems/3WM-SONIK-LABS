@@ -1,5 +1,9 @@
-// 3WM SONIK — Node.js N-API C++ Addon Bridge
-// Connects the high-performance C++ SonikAudioEngine and Vst3PluginHost to Node.js / Electron.
+// 3WM SONIK — C++ extern "C" FFI export surface (NOT a Node addon)
+// Exposes the SonikAudioEngine and Vst3PluginHost via plain extern "C" linkage only.
+// This file contains no node_api.h / Napi:: / NODE_API_MODULE usage, is not built as a
+// Node native addon, and is not currently loadable via Node's require(). It is part of the
+// native audio/plugin-hosting work tracked as [NOT BUILT] under
+// docs/HYBRID_DESKTOP_NATIVE_MEGAPLAN.md's Phase 3 (Native Audio Integration & VST3 Hosting).
 
 #include "SonikAudioEngine.h"
 #include "Vst3PluginHost.h"

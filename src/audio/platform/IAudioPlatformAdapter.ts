@@ -12,6 +12,12 @@ export interface AudioDeviceDescriptor {
   isDefault: boolean;
   minBufferSize?: number;
   maxBufferSize?: number;
+  /**
+   * True when this descriptor is fabricated placeholder data rather than a real device
+   * enumerated from a native driver (see Req 2 / docs/AUDIT_2026-12-19.md #5 — the native
+   * audio engine is not yet built, so `desktop/main.ts` returns simulated telemetry).
+   */
+  simulated?: boolean;
 }
 
 export interface PlatformCapabilities {
@@ -38,6 +44,11 @@ export interface SystemMetrics {
   dspLatencyMs: number;
   roundtripLatencyMs: number;
   bufferUnderrunsCount: number;
+  /**
+   * Names the subset of fields above that are fabricated (no real native audio engine backs
+   * them yet) rather than read from real OS/engine state. See `AudioDeviceDescriptor.simulated`.
+   */
+  simulatedFields?: Array<'dspLatencyMs' | 'bufferUnderrunsCount' | 'roundtripLatencyMs'>;
 }
 
 export interface AudioPlatformConfig {
@@ -72,7 +83,7 @@ export interface IAudioPlatformAdapter {
   // Real-time Audio DSP & Metering
   getMasterVolume(): number;
   setMasterVolume(volume: number): void;
-  getPeakLevels(): { left: number; right: number; lufs: number };
+  getPeakLevels(): { left: number; right: number; lufs: number; simulated?: boolean };
 
   // Audio Context Access for Web DSP nodes
   getRawContext(): AudioContext | null;
