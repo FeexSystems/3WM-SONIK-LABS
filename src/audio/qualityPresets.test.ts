@@ -47,13 +47,15 @@ describe('QualityPresetManager', () => {
       expect(presetManager.getCurrentPreset()).toBe('ultra');
     });
 
-    it('should notify listeners on preset change', (done) => {
-      presetManager.subscribe((preset) => {
-        if (preset === 'high') {
-          done();
-        }
+    it('should notify listeners on preset change', async () => {
+      await new Promise<void>((resolve) => {
+        presetManager.subscribe((preset) => {
+          if (preset === 'high') {
+            resolve();
+          }
+        });
+        presetManager.setPreset('high');
       });
-      presetManager.setPreset('high');
     });
   });
 
@@ -225,17 +227,19 @@ describe('QualityPresetManager', () => {
   });
 
   describe('subscription', () => {
-    it('should subscribe to preset changes', (done) => {
-      let callCount = 0;
-      presetManager.subscribe((preset) => {
-        callCount++;
-        if (callCount === 2) done();
+    it('should subscribe to preset changes', async () => {
+      await new Promise<void>((resolve) => {
+        let callCount = 0;
+        presetManager.subscribe((preset) => {
+          callCount++;
+          if (callCount === 2) resolve();
+        });
+        presetManager.setPreset('high');
+        presetManager.setPreset('ultra');
       });
-      presetManager.setPreset('high');
-      presetManager.setPreset('ultra');
     });
 
-    it('should unsubscribe from preset changes', (done) => {
+    it('should unsubscribe from preset changes', async () => {
       let callCount = 0;
       const unsubscribe = presetManager.subscribe(() => {
         callCount++;
@@ -244,10 +248,12 @@ describe('QualityPresetManager', () => {
       unsubscribe();
       presetManager.setPreset('high');
 
-      setTimeout(() => {
-        expect(callCount).toBe(1); // Only initial call
-        done();
-      }, 100);
+      await new Promise<void>((resolve) => {
+        setTimeout(() => {
+          expect(callCount).toBe(1); // Only initial call
+          resolve();
+        }, 100);
+      });
     });
   });
 
