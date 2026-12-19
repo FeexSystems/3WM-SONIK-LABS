@@ -14,6 +14,12 @@ let audioConfig = {
   driverType: process.platform === 'win32' ? 'ASIO' : 'CoreAudio',
 };
 
+// No real native audio engine/IPC bridge exists yet (see Req 2 / Audit #5 and
+// docs/HYBRID_DESKTOP_NATIVE_MEGAPLAN.md's [NOT BUILT] Phase 3 labeling). The handlers below
+// return fabricated telemetry so the renderer has something to render; this flag lets callers
+// identify which IPC payload fields are simulated rather than backed by a real engine.
+const SIMULATED_TELEMETRY = true;
+
 function createWindow() {
   const primaryDisplay = screen.getPrimaryDisplay();
   const { width, height } = primaryDisplay.workAreaSize;
@@ -106,6 +112,10 @@ function setupIpcHandlers() {
       dspLatencyMs: (audioConfig.bufferSize / audioConfig.sampleRate) * 1000,
       roundtripLatencyMs: ((audioConfig.bufferSize * 2) / audioConfig.sampleRate) * 1000 + 1.5,
       bufferUnderrunsCount: 0,
+      // No real native engine backs these three fields yet (SIMULATED_TELEMETRY) — see Req 2.
+      ...(SIMULATED_TELEMETRY
+        ? { simulatedFields: ['dspLatencyMs', 'bufferUnderrunsCount', 'roundtripLatencyMs'] as const }
+        : {}),
     };
   });
 
@@ -122,6 +132,8 @@ function setupIpcHandlers() {
         isDefault: true,
         minBufferSize: 64,
         maxBufferSize: 1024,
+        // Fabricated placeholder device — no native driver enumeration exists yet (Req 2).
+        simulated: SIMULATED_TELEMETRY,
       },
     ];
   });
@@ -142,6 +154,8 @@ function setupIpcHandlers() {
     left: -14.2,
     right: -14.2,
     lufs: -14.0,
+    // Constant placeholder values — no real-time native metering exists yet (Req 2).
+    simulated: SIMULATED_TELEMETRY,
   }));
 
   // Native File Dialogs
