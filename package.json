@@ -79,7 +79,7 @@
     "tailwind-merge": "^3.6.0",
     "three": "^0.185.1",
     "tone": "^15.1.22",
-    "uuid": "^14.0.2",
+    "uuid": "^14.0.3",
     "winston": "^3.19.0",
     "winston-daily-rotate-file": "^5.0.0",
     "ws": "^8.23.4",
