@@ -5,7 +5,16 @@ import reactHooks from 'eslint-plugin-react-hooks';
 import reactRefresh from 'eslint-plugin-react-refresh';
 
 export default tseslint.config(
-  { ignores: ['dist', 'node_modules', 'coverage'] },
+  {
+    ignores: [
+      'dist',
+      'node_modules',
+      'coverage',
+      'supabase',
+      'remotion',
+      'scripts/archive',
+    ],
+  },
   {
     extends: [
       js.configs.recommended,
@@ -43,6 +52,34 @@ export default tseslint.config(
       '@typescript-eslint/await-thenable': 'error',
       '@typescript-eslint/no-unnecessary-type-assertion': 'error',
       'no-console': ['warn', { allow: ['warn', 'error'] }],
+    },
+  },
+  {
+    // Non-type-aware block for scripts/*.ts: these files are excluded from the root
+    // tsconfig.json project, so typescript-eslint's project service has no enclosing
+    // tsconfig to resolve them against. Lint them without type-checking instead of
+    // letting the type-aware block above fail to parse them.
+    files: ['scripts/*.ts'],
+    extends: [js.configs.recommended, ...tseslint.configs.recommended],
+    languageOptions: {
+      ecmaVersion: 2020,
+      globals: {
+        ...globals.node,
+      },
+      parserOptions: {
+        project: false,
+      },
+    },
+  },
+  {
+    // Type-aware block for the Firebase Functions package, which has its own tsconfig.json
+    // separate from the root project.
+    files: ['functions/src/**/*.ts'],
+    languageOptions: {
+      parserOptions: {
+        project: './functions/tsconfig.json',
+        tsconfigRootDir: import.meta.dirname,
+      },
     },
   },
   {
