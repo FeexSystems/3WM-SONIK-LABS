@@ -42,7 +42,7 @@ regardless of those decisions, per `design.md`'s "Open Decisions Accommodation" 
   - _Depends on: Task 3.1 (`isExactDemoId`) for the demo-id carve-out; land after or together with 3.1._
   - _Verification: `npm run type-check`, `npm run build`, `npx vitest run`._
 
-- [ ] 1.2 Fix `firestore.rules` create/update/delete semantics for the `tracks` collection
+- [x] 1.2 Fix `firestore.rules` create/update/delete semantics for the `tracks` collection
   - Split the single `allow write` rule in `firestore.rules` into separate `allow create`,
     `allow update`, and `allow delete` rules.
   - `create`: keep `request.resource.data.userId == request.auth.uid`.
@@ -125,7 +125,7 @@ regardless of those decisions, per `design.md`'s "Open Decisions Accommodation" 
 
 ## Requirement 2: Native audio/desktop documentation truthfulness and IPC safety (P0 docs / P1 IPC)
 
-- [ ] 2.1 Correct `README.md` and `ARCHITECTURE_MAP.md` native audio/plugin-hosting labeling
+- [x] 2.1 Correct `README.md` and `ARCHITECTURE_MAP.md` native audio/plugin-hosting labeling
   - In `README.md` (current lines ~131-139), prefix the ASIO/WASAPI/CoreAudio and VST3/AU hosting
     bullets with the literal `[NOT BUILT]` label, matching
     `docs/HYBRID_DESKTOP_NATIVE_MEGAPLAN.md`'s existing format exactly.
@@ -140,7 +140,7 @@ regardless of those decisions, per `design.md`'s "Open Decisions Accommodation" 
   - _Verification: `npm run type-check`, `npm run build` (documentation-only changes must not
     break the build)._
 
-- [ ] 2.2 Correct the false Node-addon claim in `native/src/NodeAddon.cpp`'s header comment
+- [x] 2.2 Correct the false Node-addon claim in `native/src/NodeAddon.cpp`'s header comment
   - Change the file header comment from "3WM SONIK — Node.js N-API C++ Addon Bridge" to an
     accurate description noting it uses `extern "C"` linkage only, contains no
     `node_api.h`/`Napi::`/`NODE_API_MODULE` usage, and is not currently loadable via Node's
@@ -150,7 +150,7 @@ regardless of those decisions, per `design.md`'s "Open Decisions Accommodation" 
   - _Not blocked by any open decision._
   - _Verification: `npm run type-check`, `npm run build`._
 
-- [ ] 2.3 Label simulated/fabricated IPC telemetry in `desktop/main.ts`
+- [x] 2.3 Label simulated/fabricated IPC telemetry in `desktop/main.ts`
   - Introduce a shared `SIMULATED_TELEMETRY = true` constant and attach a `simulated` field to the
     payloads returned by `sonik:getPeakLevels` and `sonik:getAudioDevices`.
   - For `sonik:getSystemMetrics`, keep the real `os.cpus()`/`os.totalmem()` readings unflagged, but
@@ -168,7 +168,7 @@ regardless of those decisions, per `design.md`'s "Open Decisions Accommodation" 
 
 ## Requirement 3: Auth and secrets hardening (P1)
 
-- [ ] 3.1 Create the shared exact-match demo-id allowlist module
+- [x] 3.1 Create the shared exact-match demo-id allowlist module
   - Create `src/config/demoIds.ts` (new) exporting `DEMO_TRACK_IDS: ReadonlySet<string>` (e.g.
     `new Set(['demo-track-1'])`) and `isExactDemoId(id: string | undefined): boolean`.
   - Write unit tests covering exact match, prefix-only match (`demo-track-999-hacker`),
@@ -195,7 +195,7 @@ regardless of those decisions, per `design.md`'s "Open Decisions Accommodation" 
   - _Depends on: Task 3.1._
   - _Verification: `npm run type-check`, `npm run build`, `npx vitest run`._
 
-- [ ] 3.3 Fix the secret fail-fast dead-code bug in `src/config/environment.ts`
+- [x] 3.3 Fix the secret fail-fast dead-code bug in `src/config/environment.ts`
   - Remove the `|| '<hardcoded-default>'` fallback from `loadConfig()`'s resolution of
     `jwtSecret`/`sessionSecret` (currently always resolves to a non-empty value before
     `validateConfig()` runs, making the existing production check structurally unreachable).
@@ -288,7 +288,7 @@ regardless of those decisions, per `design.md`'s "Open Decisions Accommodation" 
 
 ## Requirement 5: Backend (Firebase Functions / Supabase edge function) correctness and auth (P1)
 
-- [ ] 5.1 Stop `functions/src/index.ts`'s `onGenerationJobCreated` from fabricating completion
+- [x] 5.1 Stop `functions/src/index.ts`'s `onGenerationJobCreated` from fabricating completion
   - In `functions/src/index.ts` (lines ~113-118), delete the `snap.ref.update({ status:
     'completed', assetUrl: 'https://placeholder.url/generated.wav' })` call. Update the job to
     `status: 'processing'` with a `functions.logger.warn(...)` noting the orchestrator dispatch is
@@ -304,7 +304,7 @@ regardless of those decisions, per `design.md`'s "Open Decisions Accommodation" 
     immediately; defer the actual `npm run build` verification run until after Task 7.3._
   - _Verification: `cd functions && npm run build` (blocked on Task 7.3 — see note above)._
 
-- [ ] 5.2 Validate caller identity in the Supabase `api` edge function
+- [x] 5.2 Validate caller identity in the Supabase `api` edge function
   - In `supabase/functions/api/index.ts` (lines ~46-53), replace the "header is non-empty" check
     with a real JWT validation: require `Authorization: Bearer <token>`, construct a Supabase
     client scoped to that header, and call `auth.getUser()` — a line-for-line copy of the
@@ -337,7 +337,7 @@ regardless of those decisions, per `design.md`'s "Open Decisions Accommodation" 
 
 ## Requirement 6: CI/build pipeline truthfulness (P1 misleading gates / P2 root-cause fixes)
 
-- [ ] 6.1 Fix the ESLint project-boundary root cause in `eslint.config.js`
+- [x] 6.1 Fix the ESLint project-boundary root cause in `eslint.config.js`
   - Add `supabase`, `remotion`, and `scripts/archive` to the top-level `ignores` array (mirroring
     what root `tsconfig.json` already excludes).
   - Add a new non-type-aware config block scoped to `files: ['scripts/*.ts']` (ESLint recommended
@@ -351,7 +351,7 @@ regardless of those decisions, per `design.md`'s "Open Decisions Accommodation" 
     by the project service" messages remain for `supabase/functions/**` or `scripts/*.ts`, though
     pre-existing style/type-safety violations may still be reported)._
 
-- [ ] 6.2 Fix `package.json`'s `test:coverage` script and add a `test:ci` script
+- [x] 6.2 Fix `package.json`'s `test:coverage` script and add a `test:ci` script
   - Change `test:coverage` from `"vitest --coverage"` to `"vitest run --coverage"`.
   - Add a new `test:ci` script: `"vitest run"`, for use as the CI hard gate (Task 6.3).
   - _Requirements: 6.3, 6.5_
@@ -376,7 +376,7 @@ regardless of those decisions, per `design.md`'s "Open Decisions Accommodation" 
     by inspection and, if feasible, a local `act`/workflow-lint style dry run; not a CLAUDE.md
     command. Confirm `npm run type-check` and `npm run build` are unaffected._
 
-- [ ] 6.4 Label `docs/CI_CD_PIPELINE_CONFIGURATION.md` as proposed, not current
+- [x] 6.4 Label `docs/CI_CD_PIPELINE_CONFIGURATION.md` as proposed, not current
   - Add a header banner: "STATUS: PROPOSED — partially applied as of this remediation; see
     `.github/workflows/ci-cd.yml` / `pre-ship.yml` for the current, real gating behavior."
   - Documentation-only change.
@@ -410,7 +410,7 @@ regardless of those decisions, per `design.md`'s "Open Decisions Accommodation" 
   - _Not blocked by any open decision._
   - _Verification: `npm run type-check`, `npm run build`, `npx vitest run`._
 
-- [ ] 7.3 Regenerate the `functions/` package lockfile
+- [x] 7.3 Regenerate the `functions/` package lockfile
   - Regenerate `functions/package-lock.json` so it includes correct `@emnapi/core@1.11.3` /
     `@emnapi/runtime@1.11.3` entries and resolves the `@emnapi/wasi-threads` version mismatch,
     so `cd functions && npm ci` succeeds.
@@ -496,7 +496,7 @@ regardless of those decisions, per `design.md`'s "Open Decisions Accommodation" 
   - _Depends on: Task 8.2 (per the Audit's stated priority order)._
   - _Verification: `npx vitest run`._
 
-- [ ] 8.4 Replace deprecated `done()` callback patterns with async/promise patterns
+- [x] 8.4 Replace deprecated `done()` callback patterns with async/promise patterns
   - In `src/audio/qualityPresets.test.ts` (lines 50, 53, 228, 232, 238, 249) and
     `src/services/projectStore.test.ts` (lines 87, 92, 191, 194), convert each
     `it('...', (done) => { ...; done(); })` test to an `async` test or a `Promise`-returning test
