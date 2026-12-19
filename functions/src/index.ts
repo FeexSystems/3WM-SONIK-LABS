@@ -109,12 +109,17 @@ export const onGenerationJobCreated = functions.firestore
 
       // TODO: Dispatch task to the 3WM Orchestrator (Kappachino Emar, Ricky, Kingpin)
       // await threeWMServices.dispatchJob(jobData);
-
-      // For now, just mark it complete as a stub
-      await snap.ref.update({
-        status: 'completed',
-        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
-        assetUrl: 'https://placeholder.url/generated.wav',
-      });
+      //
+      // No orchestrator dispatch is wired up yet. Previously this trigger immediately
+      // overwrote the job with `status: 'completed'` and a fabricated
+      // `assetUrl: 'https://placeholder.url/generated.wav'`, which made an unimplemented
+      // pipeline indistinguishable from a real completed generation to any caller reading
+      // the job document. Leave the job in `processing` (a non-success state, mirroring the
+      // already-hardened `supabase/functions/process-audio` / `job-callbacks` pattern of
+      // returning/leaving a non-success state instead of a fake success) until a real
+      // dispatch is implemented.
+      functions.logger.warn(
+        `Generation job ${jobId} left in 'processing': orchestrator dispatch is not yet implemented.`
+      );
     }
   );
